@@ -1,0 +1,14 @@
+[
+  { "pregunta": "¿Cuánto dura el periodo de prueba para un camarero?", "documentoEsperado": "Manual de acogida.md", "palabrasClave": ["30"] },
+  { "pregunta": "¿Cuándo se publica el cuadrante de turnos?", "documentoEsperado": "Manual de acogida.md", "palabrasClave": ["jueves"] },
+  { "pregunta": "¿De qué color tiene que ser el calzado?", "documentoEsperado": "Manual de acogida.md", "palabrasClave": ["negro"] },
+  { "pregunta": "¿Qué freidora se usa para las elaboraciones sin gluten?", "documentoEsperado": "Protocolo de alergenos.md", "palabrasClave": ["2|dos"] },
+  { "pregunta": "¿Qué hago si un cliente tiene una reacción alérgica?", "documentoEsperado": "Protocolo de alergenos.md", "palabrasClave": ["112"] },
+  { "pregunta": "¿A qué temperatura tienen que estar las cámaras de refrigeración?", "documentoEsperado": "Plan APPCC.md", "palabrasClave": ["0", "4"] },
+  { "pregunta": "¿Cuántas veces hay que apuntar las temperaturas?", "documentoEsperado": "Plan APPCC.md", "palabrasClave": ["dos|2"] },
+  { "pregunta": "¿Cuántos días duran las elaboraciones propias en la nevera?", "documentoEsperado": "Plan APPCC.md", "palabrasClave": ["3|tres"] },
+  { "pregunta": "¿Con cuánta antelación tengo que pedir las vacaciones?", "documentoEsperado": "Vacaciones y turnos.md", "palabrasClave": ["30"] },
+  { "pregunta": "¿Cómo se compensan las horas extra?", "documentoEsperado": "Vacaciones y turnos.md", "palabrasClave": ["hora y media|1,5|1.5"] },
+  { "pregunta": "¿Cuánto cobra un jefe de cocina en Grupo Brasa?", "documentoEsperado": null, "palabrasClave": [] },
+  { "pregunta": "¿Cuál es la capital de Australia?", "documentoEsperado": null, "palabrasClave": [] }
+]
