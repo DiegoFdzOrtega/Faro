@@ -13,6 +13,7 @@ import reactor.core.scheduler.Schedulers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.diegofo.faro.documentos.DocumentoService.*;
@@ -28,11 +29,13 @@ public class RagService {
     private final SimpleVectorStore indice;
     private final ChatClient chat;
     private final FaroProperties props;
+    private final ResumenService resumenes;
 
-    public RagService(SimpleVectorStore indice, ChatClient.Builder chat, FaroProperties props) {
+    public RagService(SimpleVectorStore indice, ChatClient.Builder chat, FaroProperties props, ResumenService resumenes) {
         this.indice = indice;
         this.chat = chat.defaultSystem(Instrucciones.SISTEMA).build();
         this.props = props;
+        this.resumenes = resumenes;
     }
 
     public List<Fuente> buscar(String pregunta) {
@@ -49,6 +52,8 @@ public class RagService {
                     String.valueOf(m.get(META_DOCUMENTO)),
                     m.get(META_SECCION) == null ? null : String.valueOf(m.get(META_SECCION)),
                     m.get(META_PAGINA) instanceof Number n ? n.intValue() : null,
+                    m.get(META_INICIO) instanceof Number i ? i.doubleValue() : null,
+                    m.get(META_FIN) instanceof Number f ? f.doubleValue() : null,
                     d.getText(),
                     d.getScore() == null ? 0 : d.getScore()));
         }
@@ -73,6 +78,11 @@ public class RagService {
      * ("¿y si me caso?" → "¿Cuántos días de permiso me corresponden si me caso?") y con esa se busca y se responde.
      */
     public Flux<EventoRespuesta> responderEnDirecto(String pregunta, List<TurnoAnterior> historial) {
+        // "Hazme un resumen del vídeo": no basta con 5 trozos, hay que leerlo entero
+        Optional<Resumenes.Grabacion> aResumir = resumenes.grabacionPara(pregunta);
+        if (aResumir.isPresent()) {
+            return resumenes.resumir(pregunta, aResumir.get());
+        }
         return Mono.fromCallable(() -> reformular(pregunta, historial))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(buscada -> Flux.concat(
@@ -83,10 +93,14 @@ public class RagService {
     }
 
     String reformular(String pregunta, List<TurnoAnterior> historial) {
-        if (historial.isEmpty()) {
+        // Las respuestas «No lo encuentro» no aportan contexto y confunden al reescribir
+        List<TurnoAnterior> utiles = historial.stream()
+                .filter(t -> t.respuesta() != null && !t.respuesta().isBlank() && !Instrucciones.esRechazo(t.respuesta()))
+                .toList();
+        if (utiles.isEmpty()) {
             return pregunta.strip();
         }
-        List<TurnoAnterior> ultimos = historial.subList(Math.max(0, historial.size() - 3), historial.size());
+        List<TurnoAnterior> ultimos = utiles.subList(Math.max(0, utiles.size() - 3), utiles.size());
         String texto = chat.prompt()
                 .system(Instrucciones.SISTEMA_REFORMULAR)
                 .user(Instrucciones.mensajeReformular(ultimos, pregunta))

@@ -52,6 +52,12 @@ public class Catalogo {
         guardar();
     }
 
+    /** Sustituye la ficha (por ejemplo, para guardar el progreso de una transcripción). */
+    public synchronized void actualizar(DocumentoInfo info) {
+        documentos.replaceAll(d -> d.id().equals(info.id()) ? info : d);
+        guardar();
+    }
+
     public synchronized void quitar(String id) {
         documentos.removeIf(d -> d.id().equals(id));
         guardar();

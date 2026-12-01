@@ -28,6 +28,7 @@ public class DocumentosDemo implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        documentos.reanudarPendientes();
         if (!props.documentosDemo() || !documentos.listar().isEmpty()) {
             return;
         }

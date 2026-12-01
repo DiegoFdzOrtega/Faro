@@ -9,8 +9,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class InstruccionesTest {
 
     private final List<Fuente> fuentes = List.of(
-            new Fuente(1, "a", "Plan APPCC.md", "Temperaturas", null, "Las cámaras entre 0 y 4 °C.", 0.8),
-            new Fuente(2, "b", "Manual.pdf", null, 7, "El fichaje se hace con la app.", 0.6));
+            new Fuente(1, "a", "Plan APPCC.md", "Temperaturas", null, null, null, "Las cámaras entre 0 y 4 °C.", 0.8),
+            new Fuente(2, "b", "Manual.pdf", null, 7, null, null, "El fichaje se hace con la app.", 0.6));
 
     @Test
     void elMensajeNumeraLosFragmentosConSuOrigen() {
@@ -20,6 +20,14 @@ class InstruccionesTest {
                 .contains("[1] Plan APPCC.md > Temperaturas")
                 .contains("[2] Manual.pdf (página 7)")
                 .endsWith("Pregunta: ¿A qué temperatura?");
+    }
+
+    @Test
+    void enLosVideosIndicaElMinuto() {
+        String mensaje = Instrucciones.mensaje("¿Qué hago con un alérgico?", List.of(
+                new Fuente(1, "v", "Formación sala.mp4", null, null, 754.2, 790.0, "Avisa al encargado.", 0.7)));
+
+        assertThat(mensaje).contains("[1] Formación sala.mp4 (vídeo, minuto 12:34)");
     }
 
     @Test

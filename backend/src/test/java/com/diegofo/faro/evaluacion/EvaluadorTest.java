@@ -12,8 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EvaluadorTest {
 
     private final List<Fuente> fuentes = List.of(
-            new Fuente(1, "a", "Plan APPCC.md", null, null, "Dos veces por turno.", 0.8),
-            new Fuente(2, "b", "Manual de acogida.md", null, null, "Otra cosa.", 0.5));
+            new Fuente(1, "a", "Plan APPCC.md", null, null, null, null, "Dos veces por turno.", 0.8),
+            new Fuente(2, "b", "Manual de acogida.md", null, null, null, null, "Otra cosa.", 0.5));
 
     @Test
     void respuestaCorrectaConLaCitaBuena() {

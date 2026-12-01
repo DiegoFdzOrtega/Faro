@@ -1,5 +1,7 @@
 package com.diegofo.faro.rag;
 
+import com.diegofo.faro.video.Tiempo;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -16,7 +18,8 @@ public final class Instrucciones {
 
     public static final String SISTEMA = """
             Eres Faro, el asistente interno de una empresa. Respondes preguntas del equipo usando \
-            SOLO la información de los fragmentos numerados que se te dan.
+            SOLO la información de los fragmentos numerados que se te dan. Algunos fragmentos son \
+            transcripciones de vídeos: úsalos igual que el resto.
 
             Reglas:
             1. Si los fragmentos no contienen la respuesta, contesta exactamente: "%s" y nada más.
@@ -43,6 +46,7 @@ public final class Instrucciones {
             sb.append('[').append(f.n()).append("] ").append(f.documento());
             if (f.seccion() != null) sb.append(" > ").append(f.seccion());
             if (f.pagina() != null) sb.append(" (página ").append(f.pagina()).append(')');
+            if (f.inicio() != null) sb.append(" (vídeo, minuto ").append(Tiempo.formato(f.inicio())).append(')');
             sb.append('\n').append(f.texto()).append("\n\n");
         }
         sb.append("Pregunta: ").append(pregunta.strip());

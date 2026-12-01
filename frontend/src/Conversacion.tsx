@@ -12,6 +12,8 @@ export interface Turno {
   citadas: number[]
   estado: 'buscando' | 'escribiendo' | 'hecho' | 'detenido' | 'error'
   ms?: number
+  /** Al resumir un vídeo entero: por qué parte va */
+  progreso?: { hecho: number; total: number; documento: string }
 }
 
 const SUGERENCIAS = [
@@ -72,6 +74,7 @@ export function Conversacion({ numDocumentos, numFragmentos, citaActiva, alCitar
     try {
       await api.preguntar(q, historial, (tipo, datos) => {
         if (tipo === 'reformulada') actualizar(id, (t) => ({ ...t, reformulada: datos as string }))
+        else if (tipo === 'progreso') actualizar(id, (t) => ({ ...t, progreso: datos as Turno['progreso'] }))
         else if (tipo === 'fuentes') actualizar(id, (t) => ({ ...t, fuentes: datos as Fuente[], estado: 'escribiendo' }))
         else if (tipo === 'texto') actualizar(id, (t) => ({ ...t, respuesta: t.respuesta + (datos as string) }))
         else if (tipo === 'fin') {
@@ -105,10 +108,10 @@ export function Conversacion({ numDocumentos, numFragmentos, citaActiva, alCitar
         {turnos.length === 0 ? (
           <div className="portada">
             <h1>¿Qué necesitas saber?</h1>
-            <p>Pregunta como se lo preguntarías a un compañero. Faro busca en los documentos de la empresa y te dice de dónde saca cada dato.</p>
+            <p>Pregunta como se lo preguntarías a un compañero. Faro busca en los documentos y vídeos de la empresa y te dice de dónde saca cada dato: la página o el minuto exacto.</p>
             {hayDocumentos && (
               <p className="biblioteca">
-                Ahora mismo puede consultar <b>{numDocumentos} {numDocumentos === 1 ? 'documento' : 'documentos'}</b>,
+                Ahora mismo puede consultar <b>{numDocumentos} {numDocumentos === 1 ? 'documento o vídeo' : 'documentos y vídeos'}</b>,
                 partidos en {numFragmentos.toLocaleString('es-ES')} fragmentos.
               </p>
             )}
@@ -123,7 +126,19 @@ export function Conversacion({ numDocumentos, numFragmentos, citaActiva, alCitar
             <p className="pregunta">{t.pregunta}</p>
             {t.reformulada && <p className="entendido">Entendido como: {t.reformulada}</p>}
             <div className={'respuesta' + (t.estado === 'error' ? ' fallo' : '')} aria-live="polite">
-              {t.estado === 'buscando' && <p className="leyendo">Buscando en {numDocumentos} documentos…</p>}
+              {t.estado === 'buscando' && !t.progreso && <p className="leyendo">Buscando en {numDocumentos} {numDocumentos === 1 ? 'fuente' : 'fuentes'}…</p>}
+              {t.estado === 'buscando' && t.progreso && (
+                <div className="leyendo-entero">
+                  <p className="leyendo">
+                    Leyendo «{titulo(t.progreso.documento)}» entero para resumirlo: parte {t.progreso.hecho + 1} de {t.progreso.total}…
+                  </p>
+                  <span className="progreso" role="progressbar" aria-label="Progreso del resumen" aria-valuemin={0}
+                    aria-valuemax={t.progreso.total} aria-valuenow={t.progreso.hecho}>
+                    <span style={{ width: `${Math.round((t.progreso.hecho / t.progreso.total) * 100)}%` }} />
+                  </span>
+                  <small>La próxima vez que lo pidas saldrá al momento.</small>
+                </div>
+              )}
               {t.estado === 'escribiendo' && !t.respuesta && t.fuentes.length > 0 && (
                 <p className="leyendo">Leyendo {t.fuentes.length} pasajes de {nombres(t.fuentes)}…</p>
               )}
@@ -137,7 +152,7 @@ export function Conversacion({ numDocumentos, numFragmentos, citaActiva, alCitar
             {(t.estado === 'hecho' || t.estado === 'detenido') && t.fuentes.length > 0 && (
               <div className="usadas">
                 <span>Consultado:</span>
-                {t.fuentes.map((f) => (
+                {(t.fuentes.length > 6 ? t.fuentes.filter((f) => t.citadas.includes(f.n)) : t.fuentes).map((f) => (
                   <button key={f.n} type="button" onClick={() => alCitar(t, f.n)}
                     className={'fuente-mini' + (t.citadas.includes(f.n) ? ' citada' : '')}
                     title={t.citadas.includes(f.n) ? 'Citado en la respuesta' : 'Consultado pero no citado'}>

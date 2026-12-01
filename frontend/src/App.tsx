@@ -39,6 +39,17 @@ export default function App() {
     return () => clearInterval(t)
   }, [recargar])
 
+  // Mientras haya vídeos transcribiéndose, se consulta el progreso cada 2 segundos
+  const transcribiendo = documentos.some((d) => d.estado === 'transcribiendo')
+  useEffect(() => {
+    if (!transcribiendo) return
+    const t = setInterval(recargar, 2000)
+    return () => clearInterval(t)
+  }, [transcribiendo, recargar])
+
+  // Solo cuentan los que ya se pueden consultar
+  const listos = documentos.filter((d) => d.estado === 'listo')
+
   useEffect(() => {
     document.documentElement.dataset.tema = tema
     try {
@@ -96,14 +107,14 @@ export default function App() {
       {vista === 'preguntar' ? (
         <main className="mesa-trabajo">
           <Estanteria documentos={documentos} alCambiar={recargar} />
-          <Conversacion numDocumentos={documentos.length} numFragmentos={documentos.reduce((s, d) => s + d.fragmentos, 0)}
+          <Conversacion numDocumentos={listos.length} numFragmentos={listos.reduce((s, d) => s + d.fragmentos, 0)}
             citaActiva={cita} alCitar={verCita} />
           <Hoja fuente={fuente} respuesta={turnoCitado?.respuesta ?? ''} pregunta={turnoCitado?.reformulada ?? turnoCitado?.pregunta ?? ''}
             alCerrar={() => { setFuente(null); setCita(null) }} />
         </main>
       ) : (
         <main className="pagina-examen">
-          <Evaluacion hayDocumentos={documentos.length > 0} />
+          <Evaluacion hayDocumentos={listos.length > 0} />
         </main>
       )}
     </div>

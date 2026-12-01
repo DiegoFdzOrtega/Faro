@@ -10,6 +10,11 @@ public record EventoRespuesta(String tipo, Object datos) {
         return new EventoRespuesta("reformulada", pregunta);
     }
 
+    /** Al resumir un vídeo entero: por qué parte va ({hecho, total, documento}). */
+    public static EventoRespuesta progreso(Object datos) {
+        return new EventoRespuesta("progreso", datos);
+    }
+
     public static EventoRespuesta fuentes(Object fuentes) {
         return new EventoRespuesta("fuentes", fuentes);
     }

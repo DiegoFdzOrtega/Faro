@@ -30,7 +30,7 @@ public class ApiErrorHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ProblemDetail demasiadoGrande(MaxUploadSizeExceededException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "El archivo pasa de 25 MB");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "El archivo es demasiado grande (máximo 2 GB)");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

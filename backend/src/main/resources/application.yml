@@ -1,10 +1,16 @@
+server:
+  # 8090 para no chocar con Mise Pro (8080)
+  port: ${PORT:8090}
+
 spring:
   application:
     name: faro
   servlet:
     multipart:
-      max-file-size: 25MB
-      max-request-size: 25MB
+      # Los vídeos pesan: hasta 2 GB. Por encima de 2 MB se guardan en disco al subir, no en memoria
+      max-file-size: 2GB
+      max-request-size: 2GB
+      file-size-threshold: 2MB
   mvc:
     async:
       # Las respuestas de la IA llegan en directo y pueden tardar en un portátil
@@ -32,6 +38,14 @@ faro:
   # Por debajo de esta similitud el fragmento no se considera relevante
   similitud-minima: 0.45
   documentos-demo: true
+  whisper:
+    # Python con faster-whisper instalado (pip install faster-whisper). Puede ser la ruta a un .venv
+    python: ${FARO_PYTHON:python}
+    # tiny, base, small, medium o large-v3: cuanto más grande, más preciso y más lento
+    modelo: ${FARO_WHISPER_MODELO:small}
+    idioma: es
+    # cpu funciona en cualquier ordenador; cuda si tienes una gráfica NVIDIA preparada
+    dispositivo: ${FARO_WHISPER_DISPOSITIVO:cpu}
 
 springdoc:
   swagger-ui:
